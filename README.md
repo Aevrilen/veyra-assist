@@ -67,6 +67,26 @@
 
 ---
 
+## LTSC 兼容副本
+
+在 Windows 10 LTSC 2019（系统内部版本 17763）的 64 位 Windows PowerShell 5.1 中，从仓库根目录运行。需要自备已安装的 Veyra Assist 3.2.3 完整版，`-Source` 指向包含 `release-manifest.json` 的目录。以下为示例路径：
+
+```powershell
+$source = 'E:\game\hksdld\Veyra-Assist-3.2.3-Setup\install'
+$dest = 'E:\game\hksdld\Veyra-3.2.3-LTSC'
+$link = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Veyra Assist（LTSC 兼容版）.lnk'
+
+# 已有兼容副本时，只运行此命令检查文件，不会重建或启动程序。
+.\scripts\New-VeyraLtscCopy.ps1 -VerifyOnly -Destination $dest
+
+# 首次创建时改用此命令。目标目录和快捷方式必须尚不存在，可省略 -ShortcutPath。
+.\scripts\New-VeyraLtscCopy.ps1 -Source $source -Destination $dest -ShortcutPath $link
+```
+
+脚本按实测安装包的 SHA-256 校验 3 个元数据文件及清单中的 59 个文件，不复制卸载器、个人配置或日志。它检查本机 `System32\icuuc.dll` 的微软签名，将其原样复制为副本目录下的 `icu.dll`，不改系统目录或原程序。仅在该版本验证过此替代方式；不同安装包或系统更新后校验不符时，先核对版本，不要强制覆盖。
+
+通过快捷方式或副本中的 `VeyraNativeHost.exe` 直接启动。原启动器在测试机上仍返回退出码 12。游戏通过 WeGame 单独启动。回退时使用原安装目录，保留用户数据；脚本不会自动更新副本。
+
 ## 问题反馈
 
 如在使用过程中遇到异常，请进入 **设置 → 帮助与反馈 → 导出反馈 ZIP** 保存诊断包，并通过私信提交给维护者。反馈包仅包含脱敏后的近期日志、识别异常图片与运行环境信息，不包含整屏截图、聊天记录及个人配置，程序亦不会自动上传任何数据。
